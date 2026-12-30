@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小红书最终版卡片 · 上瘾</title>
+<style>
+  :root {
+    --bg: #F6F3EC; --surface: #FFFFFF; --surface-tint: #EFECE3;
+    --ink: #181818; --ink-soft: #4A4A46; --ink-muted: #7C7971; --line: #DED9CC;
+    --accent: #B83A2A; --accent-soft: #F7E8E5; --teal: #1D5A61; --teal-soft: #E5F0F1;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #232321; font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .gallery { display: flex; flex-wrap: wrap; gap: 32px; padding: 40px; justify-content: center; }
+  body.single-mode { background: var(--bg); overflow: hidden; }
+  body.single-mode .gallery { padding: 0; gap: 0; display: block; }
+  .card { width: 1080px; height: 1440px; background: var(--bg); position: relative; display: flex; flex-direction: column; padding: 68px 76px 60px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.35); background-image: radial-gradient(rgba(24,24,24,0.055) 1px, transparent 1px); background-size: 28px 28px; }
+  body.single-mode .card { display: none; box-shadow: none; }
+  body.single-mode .card.active { display: flex; }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; padding-bottom: 24px; border-bottom: 2px solid var(--ink); margin-bottom: 44px; flex-shrink: 0; gap: 16px; }
+  .brand { font-size: 24px; font-weight: 700; letter-spacing: 0.08em; color: var(--ink); white-space: nowrap; }
+  .series-tag { font-size: 22px; font-weight: 600; color: var(--ink-muted); letter-spacing: 0.06em; text-align: right; white-space: nowrap; }
+  .main { flex: 1; display: flex; flex-direction: column; }
+  .bottom-bar { display: flex; justify-content: space-between; align-items: center; padding-top: 24px; border-top: 1.5px solid var(--line); margin-top: 32px; flex-shrink: 0; gap: 16px; }
+  .page-num { font-size: 24px; font-weight: 700; color: var(--ink); letter-spacing: 0.08em; white-space: nowrap; }
+  .page-num span { color: var(--ink-muted); font-weight: 500; }
+  .swipe-hint { font-size: 22px; color: var(--ink-muted); font-weight: 500; text-align: right; white-space: nowrap; }
+  .eyebrow { display: inline-flex; align-items: center; align-self: flex-start; padding: 10px 22px; border-radius: 999px; font-size: 24px; font-weight: 700; letter-spacing: 0.04em; margin-bottom: 28px; white-space: nowrap; }
+  .eyebrow.red { background: var(--accent-soft); color: var(--accent); }
+  .eyebrow.teal { background: var(--teal-soft); color: var(--teal); }
+  .eyebrow.dark { background: var(--ink); color: #F6F3EC; }
+  .h1-cover { font-family: "Songti SC", "STSong", "PingFang SC", serif; font-size: 62px; font-weight: 800; line-height: 1.28; letter-spacing: -0.01em; color: var(--ink); margin-bottom: 40px; }
+  .h1-cover .hl { color: var(--accent); }
+  .h2-page { font-family: "Songti SC", "STSong", "PingFang SC", serif; font-size: 50px; font-weight: 800; line-height: 1.28; color: var(--ink); margin-bottom: 34px; }
+  .book-card { background: var(--surface); border: 2px solid var(--ink); border-radius: 20px; padding: 34px 40px; margin-bottom: 34px; box-shadow: 10px 10px 0 var(--ink); }
+  .book-en { font-size: 22px; font-weight: 700; color: var(--teal); letter-spacing: 0.02em; margin-bottom: 10px; line-height: 1.35; }
+  .book-zh { font-size: 40px; font-weight: 800; color: var(--ink); margin-bottom: 14px; }
+  .book-meta { font-size: 23px; color: var(--ink-soft); line-height: 1.5; }
+  .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 40px; }
+  .stat-box { background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; padding: 26px 24px; }
+  .stat-val { font-size: 44px; font-weight: 800; color: var(--accent); line-height: 1.1; margin-bottom: 8px; white-space: nowrap; }
+  .stat-val.teal { color: var(--teal); }
+  .stat-val.dark { color: var(--ink); }
+  .stat-label { font-size: 22px; color: var(--ink-soft); font-weight: 500; white-space: nowrap; }
+  .cover-footer-box { margin-top: auto; background: var(--ink); color: #F6F3EC; border-radius: 16px; padding: 28px 34px; font-size: 25px; line-height: 1.55; font-weight: 500; }
+  .cover-footer-box strong { color: #F2B5A7; }
+  .hero-metric { display: flex; align-items: center; gap: 30px; background: var(--accent); color: #FFFFFF; border-radius: 20px; padding: 32px 38px; margin-bottom: 32px; }
+  .hero-metric-num { font-size: 50px; font-weight: 800; line-height: 1; white-space: nowrap; }
+  .hero-metric-desc { font-size: 25px; line-height: 1.48; opacity: 0.96; }
+  .point-list { display: flex; flex-direction: column; gap: 22px; flex: 1; }
+  .point-item { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 28px 32px; display: flex; gap: 22px; align-items: flex-start; }
+  .point-num { width: 48px; height: 48px; border-radius: 12px; background: var(--ink); color: #FFF; font-size: 26px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+  .point-title { font-size: 30px; font-weight: 800; color: var(--ink); margin-bottom: 8px; }
+  .point-body { font-size: 25px; line-height: 1.58; color: var(--ink-soft); }
+  .compare-stack { display: flex; flex-direction: column; gap: 24px; flex: 1; }
+  .era-card { background: var(--surface); border-radius: 20px; padding: 32px 36px; border: 1.5px solid var(--line); border-left: 10px solid var(--teal); }
+  .era-card.after { border-left-color: var(--accent); }
+  .era-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; gap: 16px; }
+  .era-time { font-size: 24px; font-weight: 800; color: var(--teal); letter-spacing: 0.04em; white-space: nowrap; }
+  .era-card.after .era-time { color: var(--accent); }
+  .era-badge { font-size: 21px; font-weight: 700; padding: 6px 16px; border-radius: 999px; background: var(--teal-soft); color: var(--teal); text-align: right; white-space: nowrap; }
+  .era-card.after .era-badge { background: var(--accent-soft); color: var(--accent); }
+  .era-title { font-size: 32px; font-weight: 800; margin-bottom: 12px; color: var(--ink); }
+  .era-body { font-size: 25px; line-height: 1.6; color: var(--ink-soft); }
+  .takeaway-banner { margin-top: auto; background: var(--surface-tint); border: 1.5px solid var(--ink); border-radius: 16px; padding: 26px 32px; font-size: 26px; line-height: 1.56; font-weight: 700; color: var(--ink); }
+  .flow-stack { display: flex; flex-direction: column; gap: 16px; flex: 1; }
+  .flow-card { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 28px 34px; }
+  .flow-step { font-size: 22px; font-weight: 800; color: var(--accent); letter-spacing: 0.06em; margin-bottom: 8px; }
+  .flow-title { font-size: 31px; font-weight: 800; color: var(--ink); margin-bottom: 10px; }
+  .flow-desc { font-size: 25px; line-height: 1.58; color: var(--ink-soft); }
+  .flow-arrow { text-align: center; font-size: 28px; font-weight: 800; color: var(--ink-muted); line-height: 1; }
+  .rating-panel { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 26px 34px; margin-bottom: 24px; }
+  .rating-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px; }
+  .rating-score { font-size: 40px; font-weight: 800; color: var(--ink); }
+  .rating-score span { font-size: 24px; color: var(--ink-muted); font-weight: 500; margin-left: 12px; }
+  .bar-row { display: flex; align-items: center; gap: 16px; margin-bottom: 10px; font-size: 22px; color: var(--ink-soft); }
+  .bar-row:last-child { margin-bottom: 0; }
+  .bar-label { width: 84px; font-weight: 700; white-space: nowrap; }
+  .bar-track { flex: 1; height: 18px; background: var(--surface-tint); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; background: var(--teal); }
+  .bar-fill.low { background: var(--accent); }
+  .bar-pct { width: 72px; text-align: right; font-weight: 700; color: var(--ink); white-space: nowrap; }
+  .pros-cons { display: flex; flex-direction: column; gap: 20px; flex: 1; }
+  .review-box { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 26px 32px; }
+  .review-box.pros { border-top: 8px solid var(--teal); }
+  .review-box.cons { border-top: 8px solid var(--accent); }
+  .review-head { font-size: 29px; font-weight: 800; margin-bottom: 12px; }
+  .review-box.pros .review-head { color: var(--teal); }
+  .review-box.cons .review-head { color: var(--accent); }
+  .review-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .review-list li { font-size: 24px; line-height: 1.55; color: var(--ink-soft); padding-left: 24px; position: relative; }
+  .review-list li::before { content: "•"; position: absolute; left: 4px; font-weight: 800; color: var(--ink); }
+  .verdict-grid { display: flex; flex-direction: column; gap: 22px; margin-bottom: 24px; }
+  .verdict-card { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 28px 34px; }
+  .verdict-card.yes { border-left: 10px solid var(--teal); }
+  .verdict-card.skip { border-left: 10px solid var(--ink-muted); }
+  .verdict-title { font-size: 30px; font-weight: 800; margin-bottom: 10px; color: var(--ink); }
+  .verdict-body { font-size: 25px; line-height: 1.58; color: var(--ink-soft); }
+  .quote-card { background: var(--ink); color: #F6F3EC; border-radius: 20px; padding: 28px 36px; margin-bottom: 22px; }
+  .quote-en { font-family: Georgia, "Times New Roman", serif; font-size: 25px; font-style: italic; line-height: 1.44; margin-bottom: 12px; color: #F2B5A7; }
+  .quote-zh { font-size: 24px; line-height: 1.5; color: #F6F3EC; font-weight: 600; }
+  .cta-bar { margin-top: auto; background: var(--accent-soft); border: 1.5px solid var(--accent); border-radius: 16px; padding: 24px 32px; text-align: center; font-size: 25px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="gallery">
+
+  <!-- CARD 1: COVER -->
+  <section class="card" data-card="1">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">GOODREADS 2014 商业决选</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow red">2014 最佳商业书 · 硅谷产品心理学</div>
+      <h1 class="h1-cover">没收到任何弹窗提醒，<br>你为什么还是 <span class="hl">下意识点开手机</span>？</h1>
+      <div class="book-card">
+        <div class="book-en">Hooked: How to Build Habit-Forming Products</div>
+        <div class="book-zh">《上瘾》</div>
+        <div class="book-meta">作者：Nir Eyal（尼尔·埃亚尔） · 2014 年出版（豆瓣约 7.4 分）</div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-box">
+          <div class="stat-val">4.12</div>
+          <div class="stat-label">Goodreads 均分</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val teal">5.3万+</div>
+          <div class="stat-label">海外读者评分</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val dark">2600+</div>
+          <div class="stat-label">真实书评提炼</div>
+        </div>
+      </div>
+      <div class="cover-footer-box">
+        <strong>理性拆书导览：</strong>4步Hook循环 × 外部触发变内部痒点 × 注意力伦理争议
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">01 <span>/ 06</span></div>
+      <div class="swipe-hint">左滑看核心干货 →</div>
+    </div>
+  </section>
+
+  <!-- CARD 2: CORE PARADOX -->
+  <section class="card" data-card="2">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">上瘾 · 核心反常识</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow dark">01 / 反常识起点</div>
+      <h2 class="h2-page">真正让你停不下来的，<br>不是功能多好用，是不确定性</h2>
+      <div class="hero-metric">
+        <div class="hero-metric-num">B = MAT</div>
+        <div class="hero-metric-desc">借用斯坦福福格行为模型：一个动作发生，必须同时具备动机、足够低门槛的能力与即时触发。</div>
+      </div>
+      <div class="point-list">
+        <div class="point-item">
+          <div class="point-num">1</div>
+          <div>
+            <div class="point-title">从“维生素”变成“止痛药”</div>
+            <div class="point-body">锦上添花的功能大家转头就忘，只有把软件直接挂钩到人的孤独、无聊或焦虑上，用户才会每天自己回来找解药。</div>
+          </div>
+        </div>
+        <div class="point-item">
+          <div class="point-num">2</div>
+          <div>
+            <div class="point-title">最高级的触发不需要发短信</div>
+            <div class="point-body">弹窗和红点只是初期拐杖。等习惯养成后，人只要在地铁上发呆两秒，就会自动解锁刷瀑布流。</div>
+          </div>
+        </div>
+        <div class="point-item">
+          <div class="point-num">3</div>
+          <div>
+            <div class="point-title">投入越多，离开的成本越高</div>
+            <div class="point-body">上传照片、攒粉丝、存歌单都在替平台垒高退出门槛，让你每一次投入都在替下一轮打开埋伏笔。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">02 <span>/ 06</span></div>
+      <div class="swipe-hint">下一页：两类产品的命运对照 →</div>
+    </div>
+  </section>
+
+  <!-- CARD 3: COMPARISON -->
+  <section class="card" data-card="3">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">上瘾 · 触发对照</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow teal">02 / 留存分水岭</div>
+      <h2 class="h2-page">同样做内容软件，<br>靠买流量和靠习惯差在哪？</h2>
+      <div class="compare-stack">
+        <div class="era-card">
+          <div class="era-head">
+            <div class="era-time">高损耗玩法 · 依赖外部刺激</div>
+            <div class="era-badge">获客买量型</div>
+          </div>
+          <div class="era-title">每天砸钱推广告，不推就掉活跃</div>
+          <div class="era-body">
+            靠红包补贴、弹窗轰炸拉来的用户，一旦停止发券或关闭推送，打开率立刻断崖下跌，产品和用户之间没有建立任何心理条件反射。
+          </div>
+        </div>
+        <div class="era-card after">
+          <div class="era-head">
+            <div class="era-time">高留存案例 · 圣经软件 YouVersion</div>
+            <div class="era-badge">情绪锚定型</div>
+          </div>
+          <div class="era-title">把每天一条短句，做成睡前和早起习惯</div>
+          <div class="era-body">
+            这款非商业应用把经文拆成几分钟读完的每日计划，配上断签提醒和社区点赞，把“想找安慰和确定感”的内部情绪变成零阻力打开动作，下载量破亿。
+          </div>
+        </div>
+        <div class="takeaway-banner">
+          书里划出的一道硬门槛：一项产品想不靠广告活着，用户使用它的频率必须足够高，而且每一次打开的动作得足够简单。
+        </div>
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">03 <span>/ 06</span></div>
+      <div class="swipe-hint">下一页：四步 Hook 模型 →</div>
+    </div>
+  </section>
+
+  <!-- CARD 4: MECHANISM -->
+  <section class="card" data-card="4">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">上瘾 · 四步闭环</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow red">03 / Hook 机制拆解</div>
+      <h2 class="h2-page">App 怎么靠四步循环，<br>悄悄接管你的碎片时间？</h2>
+      <div class="flow-stack">
+        <div class="flow-card">
+          <div class="flow-step">STEP 01 · 触发与最简行动</div>
+          <div class="flow-title">把“无聊”接上“下拉刷新”</div>
+          <div class="flow-desc">先用红点和推送引导，再把操作压到手指一滑就能完成，用无聊、迷茫等内部情绪替代外部提醒。</div>
+        </div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-card">
+          <div class="flow-step">STEP 02 · 多变酬赏</div>
+          <div class="flow-title">你永远不知道下一屏是什么</div>
+          <div class="flow-desc">固定奖励很快让人腻味，就像老虎机和无限下拉信息流，未知的点赞、新评论或好内容才会刺激多巴胺持续分泌。</div>
+        </div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-card">
+          <div class="flow-step">STEP 03 · 用户投入与下次触发</div>
+          <div class="flow-title">发条动态、点个收藏，锁住下一轮</div>
+          <div class="flow-desc">每次评论、关注或保存偏好都在替算法喂数据，同时也种下了等待别人回复的下一个触发钩子。</div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">04 <span>/ 06</span></div>
+      <div class="swipe-hint">下一页：Goodreads 正反书评 →</div>
+    </div>
+  </section>
+
+  <!-- CARD 5: REVIEWS -->
+  <section class="card" data-card="5">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">上瘾 · 海外口碑</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow dark">04 / 2600 条书评两面看</div>
+      <h2 class="h2-page">产品经理捧成手册，<br>普通读者为什么看完发毛？</h2>
+      <div class="rating-panel">
+        <div class="rating-top">
+          <div class="rating-score">4.12 <span>/ 5.0（5.3万+评分）</span></div>
+        </div>
+        <div class="bar-row"><div class="bar-label">5 星</div><div class="bar-track"><div class="bar-fill" style="width:41%"></div></div><div class="bar-pct">41%</div></div>
+        <div class="bar-row"><div class="bar-label">4 星</div><div class="bar-track"><div class="bar-fill" style="width:35%"></div></div><div class="bar-pct">35%</div></div>
+        <div class="bar-row"><div class="bar-label">3 星</div><div class="bar-track"><div class="bar-fill low" style="width:17%"></div></div><div class="bar-pct">17%</div></div>
+        <div class="bar-row"><div class="bar-label">1-2 星</div><div class="bar-track"><div class="bar-fill low" style="width:4%"></div></div><div class="bar-pct">4%</div></div>
+      </div>
+      <div class="pros-cons">
+        <div class="review-box pros">
+          <div class="review-head">高赞好评（为什么打 5 星）</div>
+          <ul class="review-list">
+            <li>结构极其干脆，触发-行动-多变酬赏-投入四个框可以直接拿去画产品评审图。</li>
+            <li>反过来读就是极佳的防沉迷说明书，让人一下子看懂 App 怎么拿捏人的烦躁和无聊。</li>
+          </ul>
+        </div>
+        <div class="review-box cons">
+          <div class="review-head">犀利差评（为什么打低分）</div>
+          <ul class="review-list">
+            <li>大量低分吐槽它像“制造精神成瘾的操作手册”，书里几页伦理免责声明显得太轻飘。</li>
+            <li>更有讽刺感的是，作者几年后又写了一本《不可分心》教大家戒掉手机，两头通吃引发争议。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">05 <span>/ 06</span></div>
+      <div class="swipe-hint">下一页：30 秒阅读决策 →</div>
+    </div>
+  </section>
+
+  <!-- CARD 6: VERDICT -->
+  <section class="card" data-card="6">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">上瘾 · 阅读决策</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow teal">05 / 值不值得啃原书</div>
+      <h2 class="h2-page">30 秒决定：<br>这本书适合谁读？</h2>
+      <div class="verdict-grid">
+        <div class="verdict-card yes">
+          <div class="verdict-title">推荐读原版的人</div>
+          <div class="verdict-body">做 App、小程序、学习工具的产品与运营人员，以及想帮自己养成背单词、运动等好习惯的人。原书每章末尾都配了可直接打勾的落地自查问题。</div>
+        </div>
+        <div class="verdict-card skip">
+          <div class="verdict-title">看完这 6 页就够了的人</div>
+          <div class="verdict-body">已经熟悉斯金纳箱、条件反射等行为心理学基础概念的读者。全书篇幅轻快，核心其实就是把一篇长博客扩写成了系统案例集。</div>
+        </div>
+      </div>
+      <div class="quote-card">
+        <div class="quote-en">“The ultimate goal of a habit-forming product is to solve the user's pain by creating an association so that the user identifies the company's product or service as the source of relief.”</div>
+        <div class="quote-zh">养成习惯型产品的终极目标，是帮用户建立一种条件反射，让他们一感到难受，就认定你的产品是缓解痛楚的解药。</div>
+      </div>
+      <div class="cta-bar">你每天无意识打开次数最多的软件是哪一个？评论区聊聊</div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">06 <span>/ 06</span></div>
+      <div class="swipe-hint">收藏备用 · 持续更新海外榜首拆书</div>
+    </div>
+  </section>
+
+</div>
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const cardNum = params.get('card');
+  if (cardNum) {
+    document.body.classList.add('single-mode');
+    const target = document.querySelector(`.card[data-card="${cardNum}"]`);
+    if (target) target.classList.add('active');
+  }
+</script>
+</body>
+</html>

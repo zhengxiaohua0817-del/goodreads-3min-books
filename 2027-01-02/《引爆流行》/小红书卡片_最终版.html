@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小红书最终版卡片 · 引爆流行</title>
+<style>
+  :root {
+    --bg: #F6F3EC; --surface: #FFFFFF; --surface-tint: #EFECE3;
+    --ink: #181818; --ink-soft: #4A4A46; --ink-muted: #7C7971; --line: #DED9CC;
+    --accent: #B83A2A; --accent-soft: #F7E8E5; --teal: #1D5A61; --teal-soft: #E5F0F1;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #232321; font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .gallery { display: flex; flex-wrap: wrap; gap: 32px; padding: 40px; justify-content: center; }
+  body.single-mode { background: var(--bg); overflow: hidden; }
+  body.single-mode .gallery { padding: 0; gap: 0; display: block; }
+  .card { width: 1080px; height: 1440px; background: var(--bg); position: relative; display: flex; flex-direction: column; padding: 68px 76px 60px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.35); background-image: radial-gradient(rgba(24,24,24,0.055) 1px, transparent 1px); background-size: 28px 28px; }
+  body.single-mode .card { display: none; box-shadow: none; }
+  body.single-mode .card.active { display: flex; }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; padding-bottom: 24px; border-bottom: 2px solid var(--ink); margin-bottom: 44px; flex-shrink: 0; gap: 16px; }
+  .brand { font-size: 24px; font-weight: 700; letter-spacing: 0.08em; color: var(--ink); white-space: nowrap; }
+  .series-tag { font-size: 22px; font-weight: 600; color: var(--ink-muted); letter-spacing: 0.06em; text-align: right; white-space: nowrap; }
+  .main { flex: 1; display: flex; flex-direction: column; }
+  .bottom-bar { display: flex; justify-content: space-between; align-items: center; padding-top: 24px; border-top: 1.5px solid var(--line); margin-top: 32px; flex-shrink: 0; gap: 16px; }
+  .page-num { font-size: 24px; font-weight: 700; color: var(--ink); letter-spacing: 0.08em; white-space: nowrap; }
+  .page-num span { color: var(--ink-muted); font-weight: 500; }
+  .swipe-hint { font-size: 22px; color: var(--ink-muted); font-weight: 500; text-align: right; white-space: nowrap; }
+  .eyebrow { display: inline-flex; align-items: center; align-self: flex-start; padding: 10px 22px; border-radius: 999px; font-size: 24px; font-weight: 700; letter-spacing: 0.04em; margin-bottom: 28px; white-space: nowrap; }
+  .eyebrow.red { background: var(--accent-soft); color: var(--accent); }
+  .eyebrow.teal { background: var(--teal-soft); color: var(--teal); }
+  .eyebrow.dark { background: var(--ink); color: #F6F3EC; }
+  .h1-cover { font-family: "Songti SC", "STSong", "PingFang SC", serif; font-size: 62px; font-weight: 800; line-height: 1.28; letter-spacing: -0.01em; color: var(--ink); margin-bottom: 40px; }
+  .h1-cover .hl { color: var(--accent); }
+  .h2-page { font-family: "Songti SC", "STSong", "PingFang SC", serif; font-size: 50px; font-weight: 800; line-height: 1.28; color: var(--ink); margin-bottom: 34px; }
+  .book-card { background: var(--surface); border: 2px solid var(--ink); border-radius: 20px; padding: 34px 40px; margin-bottom: 34px; box-shadow: 10px 10px 0 var(--ink); }
+  .book-en { font-size: 21px; font-weight: 700; color: var(--teal); letter-spacing: 0.02em; margin-bottom: 10px; line-height: 1.35; }
+  .book-zh { font-size: 40px; font-weight: 800; color: var(--ink); margin-bottom: 14px; }
+  .book-meta { font-size: 23px; color: var(--ink-soft); line-height: 1.5; }
+  .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 40px; }
+  .stat-box { background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; padding: 26px 24px; }
+  .stat-val { font-size: 44px; font-weight: 800; color: var(--accent); line-height: 1.1; margin-bottom: 8px; white-space: nowrap; }
+  .stat-val.teal { color: var(--teal); }
+  .stat-val.dark { color: var(--ink); }
+  .stat-label { font-size: 22px; color: var(--ink-soft); font-weight: 500; white-space: nowrap; }
+  .cover-footer-box { margin-top: auto; background: var(--ink); color: #F6F3EC; border-radius: 16px; padding: 28px 34px; font-size: 25px; line-height: 1.55; font-weight: 500; }
+  .cover-footer-box strong { color: #F2B5A7; }
+  .hero-metric { display: flex; align-items: center; gap: 30px; background: var(--accent); color: #FFFFFF; border-radius: 20px; padding: 32px 38px; margin-bottom: 32px; }
+  .hero-metric-num { font-size: 56px; font-weight: 800; line-height: 1; white-space: nowrap; }
+  .hero-metric-desc { font-size: 25px; line-height: 1.48; opacity: 0.96; }
+  .point-list { display: flex; flex-direction: column; gap: 22px; flex: 1; }
+  .point-item { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 28px 32px; display: flex; gap: 22px; align-items: flex-start; }
+  .point-num { width: 48px; height: 48px; border-radius: 12px; background: var(--ink); color: #FFF; font-size: 26px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+  .point-title { font-size: 30px; font-weight: 800; color: var(--ink); margin-bottom: 8px; }
+  .point-body { font-size: 25px; line-height: 1.58; color: var(--ink-soft); }
+  .compare-stack { display: flex; flex-direction: column; gap: 24px; flex: 1; }
+  .era-card { background: var(--surface); border-radius: 20px; padding: 32px 36px; border: 1.5px solid var(--line); border-left: 10px solid var(--teal); }
+  .era-card.after { border-left-color: var(--accent); }
+  .era-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; gap: 16px; }
+  .era-time { font-size: 24px; font-weight: 800; color: var(--teal); letter-spacing: 0.04em; white-space: nowrap; }
+  .era-card.after .era-time { color: var(--accent); }
+  .era-badge { font-size: 21px; font-weight: 700; padding: 6px 16px; border-radius: 999px; background: var(--teal-soft); color: var(--teal); text-align: right; white-space: nowrap; }
+  .era-card.after .era-badge { background: var(--accent-soft); color: var(--accent); }
+  .era-title { font-size: 32px; font-weight: 800; margin-bottom: 12px; color: var(--ink); }
+  .era-body { font-size: 25px; line-height: 1.6; color: var(--ink-soft); }
+  .takeaway-banner { margin-top: auto; background: var(--surface-tint); border: 1.5px solid var(--ink); border-radius: 16px; padding: 26px 32px; font-size: 26px; line-height: 1.56; font-weight: 700; color: var(--ink); }
+  .flow-stack { display: flex; flex-direction: column; gap: 16px; flex: 1; }
+  .flow-card { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 28px 34px; }
+  .flow-step { font-size: 22px; font-weight: 800; color: var(--accent); letter-spacing: 0.06em; margin-bottom: 8px; }
+  .flow-title { font-size: 31px; font-weight: 800; color: var(--ink); margin-bottom: 10px; }
+  .flow-desc { font-size: 25px; line-height: 1.58; color: var(--ink-soft); }
+  .flow-arrow { text-align: center; font-size: 28px; font-weight: 800; color: var(--ink-muted); line-height: 1; }
+  .rating-panel { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 26px 34px; margin-bottom: 24px; }
+  .rating-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px; }
+  .rating-score { font-size: 40px; font-weight: 800; color: var(--ink); }
+  .rating-score span { font-size: 24px; color: var(--ink-muted); font-weight: 500; margin-left: 12px; }
+  .bar-row { display: flex; align-items: center; gap: 16px; margin-bottom: 10px; font-size: 22px; color: var(--ink-soft); }
+  .bar-row:last-child { margin-bottom: 0; }
+  .bar-label { width: 84px; font-weight: 700; white-space: nowrap; }
+  .bar-track { flex: 1; height: 18px; background: var(--surface-tint); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; background: var(--teal); }
+  .bar-fill.low { background: var(--accent); }
+  .bar-pct { width: 72px; text-align: right; font-weight: 700; color: var(--ink); white-space: nowrap; }
+  .pros-cons { display: flex; flex-direction: column; gap: 20px; flex: 1; }
+  .review-box { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 26px 32px; }
+  .review-box.pros { border-top: 8px solid var(--teal); }
+  .review-box.cons { border-top: 8px solid var(--accent); }
+  .review-head { font-size: 29px; font-weight: 800; margin-bottom: 12px; }
+  .review-box.pros .review-head { color: var(--teal); }
+  .review-box.cons .review-head { color: var(--accent); }
+  .review-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .review-list li { font-size: 24px; line-height: 1.55; color: var(--ink-soft); padding-left: 24px; position: relative; }
+  .review-list li::before { content: "•"; position: absolute; left: 4px; font-weight: 800; color: var(--ink); }
+  .verdict-grid { display: flex; flex-direction: column; gap: 22px; margin-bottom: 24px; }
+  .verdict-card { background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 28px 34px; }
+  .verdict-card.yes { border-left: 10px solid var(--teal); }
+  .verdict-card.skip { border-left: 10px solid var(--ink-muted); }
+  .verdict-title { font-size: 30px; font-weight: 800; margin-bottom: 10px; color: var(--ink); }
+  .verdict-body { font-size: 25px; line-height: 1.58; color: var(--ink-soft); }
+  .quote-card { background: var(--ink); color: #F6F3EC; border-radius: 20px; padding: 30px 36px; margin-bottom: 22px; }
+  .quote-en { font-family: Georgia, "Times New Roman", serif; font-size: 26px; font-style: italic; line-height: 1.44; margin-bottom: 14px; color: #F2B5A7; }
+  .quote-zh { font-size: 25px; line-height: 1.5; color: #F6F3EC; font-weight: 600; }
+  .cta-bar { margin-top: auto; background: var(--accent-soft); border: 1.5px solid var(--accent); border-radius: 16px; padding: 24px 32px; text-align: center; font-size: 25px; font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="gallery">
+
+  <!-- CARD 1: COVER -->
+  <section class="card" data-card="1">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">GOODREADS 2017 科技类决选</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow red">2017 最佳科技决选 · 流行传播</div>
+      <h1 class="h1-cover">东西够好就会病毒扩散？<br>真正制造 <span class="hl">爆款</span> 靠这几步</h1>
+      <div class="book-card">
+        <div class="book-en">Hit Makers: The Science of Popularity in an Age of Distraction</div>
+        <div class="book-zh">《引爆流行》</div>
+        <div class="book-meta">作者：Derek Thompson（《大西洋月刊》高级编辑） · 2017 年 2 月出版</div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-box">
+          <div class="stat-val">3.90</div>
+          <div class="stat-label">Goodreads 均分</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val teal">7200+</div>
+          <div class="stat-label">海外读者评分</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val dark">740+</div>
+          <div class="stat-label">真实书评提炼</div>
+        </div>
+      </div>
+      <div class="cover-footer-box">
+        <strong>理性拆书导览：</strong>MAYA 新旧甜点区 × 印象派遗赠真相 × 暗广播分发网络
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">01 <span>/ 06</span></div>
+      <div class="swipe-hint">左滑看核心干货 →</div>
+    </div>
+  </section>
+
+  <!-- CARD 2: CORE PARADOX -->
+  <section class="card" data-card="2">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">引爆流行 · 反常识</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow dark">01 / 打破“病毒传播”迷思</div>
+      <h2 class="h2-page">几乎没有一传十的病毒裂变，<br>爆款背后往往是大节点广播</h2>
+      <div class="hero-metric">
+        <div class="hero-metric-num">MAYA</div>
+        <div class="hero-metric-desc">Most Advanced Yet Acceptable（最先进但可接受）：爆款卡在足够新鲜又让人一眼看懂的甜点区。</div>
+      </div>
+      <div class="point-list">
+        <div class="point-item">
+          <div class="point-num">1</div>
+          <div>
+            <div class="point-title">纯“口碑自发裂变”大多是营销幻觉</div>
+            <div class="point-body">计算机学者追踪推特与网购转发数据发现，刷屏内容很少靠无数普通人一传十，多半依赖少数百万粉丝大号一次广播。</div>
+          </div>
+        </div>
+        <div class="point-item">
+          <div class="point-num">2</div>
+          <div>
+            <div class="point-title">好作品没人看，常因为太陌生</div>
+            <div class="point-body">人脑有天然认知惯性，反复接触过的元素才顺眼。完全陌生的激进设计会让人防备，甚至直接划走。</div>
+          </div>
+        </div>
+        <div class="point-item">
+          <div class="point-num">3</div>
+          <div>
+            <div class="point-title">曝光渠道比纯质量更决定命运</div>
+            <div class="point-body">1954 年初发惨败的唱片《Rock Around the Clock》，只因一年后塞进热门电影《黑板丛林》片头，才冲上榜首。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">02 <span>/ 06</span></div>
+      <div class="swipe-hint">下一页：印象派靠谁进卢浮宫 →</div>
+    </div>
+  </section>
+
+  <!-- CARD 3: COMPARISON -->
+  <section class="card" data-card="3">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">引爆流行 · 历史对比</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow teal">02 / 天才画作 vs 制度曝光</div>
+      <h2 class="h2-page">印象派大师当年画完就火了吗？<br>没有富豪同伴这步，他们险些绝迹</h2>
+      <div class="compare-stack">
+        <div class="era-card">
+          <div class="era-head">
+            <div class="era-time">1870年代 · 被官方沙龙封杀</div>
+            <div class="era-badge">无人问津</div>
+          </div>
+          <div class="era-title">莫奈与同伴画展冷清，作品折价甩卖</div>
+          <div class="era-body">
+            当时巴黎主流审美偏爱工整历史画，印象派这种笔触粗犷的画法被看成半成品。没有公开挂墙曝光，普通市民根本不买账。
+          </div>
+        </div>
+        <div class="era-card after">
+          <div class="era-head">
+            <div class="era-time">1894年转折 · 卡耶博特遗赠计划</div>
+            <div class="era-badge">强行进馆</div>
+          </div>
+          <div class="era-title">富豪画家把整批朋友画作打包捐给法国政府</div>
+          <div class="era-body">
+            印象派里的富裕赞助人兼画家卡耶博特去世前留下硬条款，政府要想接收藏品，必须全部放进国立博物馆公开展出。持续曝光慢慢重塑了大众审美。
+          </div>
+        </div>
+        <div class="takeaway-banner">
+          书里最清醒的结论：艺术史留下的未必只是最会画的人，而是那批成功搭上公共展示渠道、反复出现在观众眼前的人。
+        </div>
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">03 <span>/ 06</span></div>
+      <div class="swipe-hint">下一页：爆款诞生的三步机制 →</div>
+    </div>
+  </section>
+
+  <!-- CARD 4: MECHANISM -->
+  <section class="card" data-card="4">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">引爆流行 · 机制拆解</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow red">03 / 注意力经济下的爆款公式</div>
+      <h2 class="h2-page">一个产品或内容从冷门变爆款，<br>要跨过哪三道真实门槛？</h2>
+      <div class="flow-stack">
+        <div class="flow-card">
+          <div class="flow-step">STEP 01 · 用熟悉感卸下防备</div>
+          <div class="flow-title">拿老框架包住新点子（MAYA 甜点区）</div>
+          <div class="flow-desc">工业设计师雷蒙德·罗维把火车、冰箱和包装改出流线感，乔治·卢卡斯用太空外壳讲老套骑士冒险，让大脑毫不费力就能看懂。</div>
+        </div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-card">
+          <div class="flow-step">STEP 02 · 靠韵律和重复建立流畅感</div>
+          <div class="flow-title">让受众在第二秒产生“好像听过”的愉悦</div>
+          <div class="flow-desc">无论流行歌曲的副歌重复还是演说里的对称修辞，认知流畅度越高，人们越容易把它误判成“高级”与“靠谱”。</div>
+        </div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-card">
+          <div class="flow-step">STEP 03 · 搭上“暗广播”超级节点</div>
+          <div class="flow-title">靠少数掌握流量的分发枢纽一次穿圈</div>
+          <div class="flow-desc">真正拉开千万级传播差距的，往往不是路人零星转发，而是抓住电影原声、平台推荐歌单或超级聚光灯资源。</div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">04 <span>/ 06</span></div>
+      <div class="swipe-hint">下一页：Goodreads 3.90分口碑 →</div>
+    </div>
+  </section>
+
+  <!-- CARD 5: REVIEWS -->
+  <section class="card" data-card="5">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">引爆流行 · 海外口碑</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow dark">04 / 7200+ 评分两面看</div>
+      <h2 class="h2-page">3.90 分流行传播热书，<br>海外读者在夸什么、挑什么刺？</h2>
+      <div class="rating-panel">
+        <div class="rating-top">
+          <div class="rating-score">3.90 <span>/ 5.0（7200+ 评分）</span></div>
+        </div>
+        <div class="bar-row"><div class="bar-label">5 星</div><div class="bar-track"><div class="bar-fill" style="width:27%"></div></div><div class="bar-pct">27%</div></div>
+        <div class="bar-row"><div class="bar-label">4 星</div><div class="bar-track"><div class="bar-fill" style="width:42%"></div></div><div class="bar-pct">42%</div></div>
+        <div class="bar-row"><div class="bar-label">3 星</div><div class="bar-track"><div class="bar-fill low" style="width:22%"></div></div><div class="bar-pct">22%</div></div>
+        <div class="bar-row"><div class="bar-label">1-2 星</div><div class="bar-track"><div class="bar-fill low" style="width:6%"></div></div><div class="bar-pct">6%</div></div>
+      </div>
+      <div class="pros-cons">
+        <div class="review-box pros">
+          <div class="review-head">高赞好评（为什么打 4-5 星）</div>
+          <ul class="review-list">
+            <li>戳破“酒香不怕巷子深”和“靠算法自然病毒传播”的创业鸡汤，把音乐、电影和绘画的分发账本摊得很明白。</li>
+            <li>作者作为《大西洋月刊》资深编辑，文化史料跨度极大，从勃拉姆斯摇篮曲讲到《星球大战》毫不枯燥。</li>
+          </ul>
+        </div>
+        <div class="review-box cons">
+          <div class="review-head">犀利差评（为什么打 1-3 星）</div>
+          <ul class="review-list">
+            <li>被指属于“事后诸葛亮”式归因，拿已成功的大爆款套模型很顺，却交不出事前准确押注爆款的实操工具。</li>
+            <li>前半部分聊审美心理、后半部分讲分销渠道，两段衔接略硬，读到后半程更像几篇杂志长特稿的合集。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">05 <span>/ 06</span></div>
+      <div class="swipe-hint">下一页：30 秒阅读决策 →</div>
+    </div>
+  </section>
+
+  <!-- CARD 6: VERDICT -->
+  <section class="card" data-card="6">
+    <div class="top-bar">
+      <div class="brand">三分钟读一本书</div>
+      <div class="series-tag">引爆流行 · 阅读决策</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow teal">05 / 值不值得啃原书</div>
+      <h2 class="h2-page">30 秒决定：<br>这本书适合谁读？</h2>
+      <div class="verdict-grid">
+        <div class="verdict-card yes">
+          <div class="verdict-title">推荐读中文译本或原版的人</div>
+          <div class="verdict-body">做内容创作、产品设计或品牌传播的人。中信已出简体中文版，书里关于新闻标题、摇滚榜单和工业设计的拆解案例非常解渴。</div>
+        </div>
+        <div class="verdict-card skip">
+          <div class="verdict-title">看完这 6 页就够了的人</div>
+          <div class="verdict-body">如果你期待一套能复制十万加的量化公式，原书并没有提供万能模板。记住“熟悉加惊喜”和“找准分发大节点”就拿走了核心。</div>
+        </div>
+      </div>
+      <div class="quote-card">
+        <div class="quote-en">“To sell something familiar, make it surprising. To sell something surprising, make it familiar.”</div>
+        <div class="quote-zh">想卖熟悉的东西，得加一点惊喜；想卖陌生的东西，先把它打扮得像老熟人。</div>
+      </div>
+      <div class="cta-bar">你被哪件“老套壳子装新点子”的产品打动过？评论区聊聊</div>
+    </div>
+    <div class="bottom-bar">
+      <div class="page-num">06 <span>/ 06</span></div>
+      <div class="swipe-hint">收藏备用 · 持续更新海外榜首拆书</div>
+    </div>
+  </section>
+
+</div>
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const cardNum = params.get('card');
+  if (cardNum) {
+    document.body.classList.add('single-mode');
+    const target = document.querySelector(`.card[data-card="${cardNum}"]`);
+    if (target) target.classList.add('active');
+  }
+</script>
+</body>
+</html>
